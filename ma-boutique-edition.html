@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#0a0c10;--panel:#12161c;--panel2:#171d25;--line:#232b36;
+  --txt:#e9eef6;--mut:#8b97a8;--acc:#c6f24e;--acc2:#4ee0f2;
+  --bad:#ff5f6d;--ok:#3ddc84;--warn:#ffb84d;--r:16px;
+}
+html,body{margin:0}
+body{
+  background:radial-gradient(1100px 620px at 15% -12%,#16222e,transparent 60%),var(--bg);
+  color:var(--txt);min-height:100vh;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.app{max-width:880px;margin:0 auto;padding:16px 14px 130px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea,select{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc2)}
+textarea{resize:vertical;min-height:92px}
+a{color:var(--acc2)}
+
+/* header */
+header.top{display:flex;gap:13px;align-items:center;padding:14px;background:linear-gradient(180deg,var(--panel),#0e131a);border:1px solid var(--line);border-radius:var(--r)}
+.ava{width:56px;height:56px;border-radius:16px;flex:0 0 auto;display:grid;place-items:center;font-weight:800;font-size:22px;color:#0b0d10;background:linear-gradient(135deg,var(--acc),var(--acc2));overflow:hidden;border:1px solid #2c3644}
+.ava img{width:100%;height:100%;object-fit:cover}
+.hinfo{flex:1;min-width:0}
+.hname{font-size:19px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:7px;cursor:pointer}
+.hname .verif{font-size:11px;background:rgba(78,224,242,.14);color:var(--acc2);border:1px solid rgba(78,224,242,.3);padding:2px 6px;border-radius:99px;font-weight:700}
+.htag{font-size:12.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hstats{display:flex;gap:14px;margin-top:9px;flex-wrap:wrap}
+.hstat{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.hstat b{display:block;font-size:15px;color:var(--txt);letter-spacing:0;text-transform:none}
+.hstat.good b{color:var(--ok)}
+.hstat.bad b{color:var(--bad)}
+.iconbtn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-size:15px;transition:.15s}
+.iconbtn:hover{border-color:var(--acc2);transform:translateY(-1px)}
+
+/* tabs */
+nav.tabs{display:flex;gap:7px;margin:16px 0 14px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:11px;background:var(--panel);border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--mut);white-space:nowrap;transition:.15s}
+.tab:hover{color:var(--txt)}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#0b0d10}
+.tab .cnt{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.1)}
+.tab.on .cnt{background:rgba(0,0,0,.18)}
+
+/* toolbar */
+.toolbar{display:flex;gap:9px;margin-bottom:13px}
+.toolbar .search{flex:1}
+.add{padding:0 16px;border-radius:12px;background:linear-gradient(135deg,var(--acc),#b7e63a);color:#0b0d10;font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.add:hover{filter:brightness(1.07)}
+
+/* cards */
+.list{display:grid;gap:11px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card.p{border-left:3px solid var(--warn)}
+.card.f{border-left:3px solid var(--bad)}
+.card.c{border-left:3px solid var(--acc2)}
+.chead{display:flex;gap:10px;align-items:flex-start}
+.mini{width:32px;height:32px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:var(--panel2);border:1px solid var(--line);color:var(--acc2)}
+.who{flex:1;min-width:0}
+.wname{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.when{font-size:11px;color:var(--mut);margin-top:2px}
+.del{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--mut);font-size:13px;border:1px solid transparent}
+.del:hover{color:var(--bad);border-color:rgba(255,95,109,.4);background:rgba(255,95,109,.08)}
+.stars{color:var(--warn);font-size:12.5px;letter-spacing:1.5px}
+.stars .off{color:#3a434f}
+.ctext{margin-top:10px;font-size:13.5px;line-height:1.55;color:#cfd8e4;white-space:pre-wrap;word-break:break-word}
+.pill{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:3px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
+.pill.s-livr{color:var(--ok);border-color:rgba(61,220,132,.35);background:rgba(61,220,132,.1)}
+.pill.s-exp{color:var(--acc2);border-color:rgba(78,224,242,.35);background:rgba(78,224,242,.1)}
+.pill.s-pay{color:var(--warn);border-color:rgba(255,184,77,.35);background:rgba(255,184,77,.1)}
+.pill.s-att{color:var(--mut)}
+.amt{font-weight:800;color:var(--acc);font-size:13px}
+.bar{height:6px;border-radius:99px;background:#1c232d;margin-top:11px;overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:.4s}
+.meta{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.thumb{width:82px;height:82px;border-radius:11px;overflow:hidden;border:1px solid var(--line);padding:0}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:.2s}
+.thumb:hover img{transform:scale(1.06)}
+.doc{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-size:12px;max-width:100%;text-decoration:none}
+.doc:hover{border-color:var(--acc2)}
+.di{color:var(--acc2)}
+.dn{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds{color:var(--mut);font-size:10.5px}
+.copy{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--acc2)}
+.copy:hover{border-color:var(--acc2)}
+
+/* chat */
+.chatwrap{display:grid;gap:9px}
+.msg{display:flex;gap:9px;align-items:flex-end}
+.msg.me{flex-direction:row-reverse}
+.bub{max-width:76%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 13px;font-size:13.5px;line-height:1.5}
+.msg.me .bub{background:linear-gradient(135deg,#2b3a1a,#22301a);border-color:#3d5223}
+.bub .au{font-size:11px;font-weight:800;color:var(--acc2);margin-bottom:3px}
+.bub .tx{white-space:pre-wrap;word-break:break-word}
+.bub .when{font-size:10px;margin-top:4px}
+.composer{position:fixed;left:0;right:0;bottom:0;background:rgba(10,12,16,.93);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.cinner{max-width:880px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+.cinner .au{width:104px;flex:0 0 auto}
+.send{width:44px;height:44px;flex:0 0 auto;border-radius:12px;background:var(--acc);color:#0b0d10;font-size:17px;display:grid;place-items:center;font-weight:800}
+.send:hover{filter:brightness(1.08)}
+.att{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.att .a{position:relative}
+.att img{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.att .x{position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:99px;background:var(--bad);color:#fff;font-size:10px;display:grid;place-items:center}
+
+/* empty */
+.empty{text-align:center;padding:52px 20px;color:var(--mut);border:1px dashed var(--line);border-radius:var(--r);font-size:13.5px}
+.empty .big{font-size:30px;display:block;margin-bottom:10px;opacity:.5}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(4,6,9,.76);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:520px;max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.sheet h2{margin:0 0 14px;font-size:16px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);margin-bottom:6px;font-weight:700}
+.row{display:flex;gap:10px}
+.row > *{flex:1}
+.pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pickbtn{padding:10px 14px;border-radius:11px;background:var(--panel2);border:1px dashed var(--line);font-size:12.5px;font-weight:600;color:var(--mut)}
+.pickbtn:hover{border-color:var(--acc2);color:var(--acc2)}
+.starpick{display:flex;gap:5px}
+.starpick button{font-size:24px;color:#3a434f;line-height:1;transition:.12s}
+.starpick button.on{color:var(--warn)}
+.sheet .foot{display:flex;gap:9px;margin-top:16px}
+.btn{flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:13.5px;background:var(--panel2);border:1px solid var(--line)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#0b0d10}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{flex:0 0 auto;padding:12px 16px;color:var(--mut)}
+
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(3,5,8,.94);display:none;place-items:center;padding:20px;z-index:80}
+.lb.on{display:grid}
+.lb img{max-width:100%;max-height:88vh;border-radius:12px}
+.lb .close{position:absolute;top:16px;right:18px;font-size:26px;color:#fff;opacity:.7}
+.hint{font-size:11px;color:var(--mut);margin-top:7px}
+/* mode édition / visiteur */
+#editModeBtn{padding:9px 12px;border-radius:11px;background:var(--acc);color:#10140a;font-weight:800;font-size:12px;white-space:nowrap}
+body.visitor-mode .add,body.visitor-mode .del,body.visitor-mode .composer,body.visitor-mode #btnProfile{display:none!important}
+body.visitor-mode #hname{cursor:default}
+.editor-note{padding:10px 12px;border:1px solid var(--line);border-radius:11px;color:var(--mut);font-size:12px;line-height:1.45;margin:10px 0}
+.color-row{display:grid;grid-template-columns:1fr 54px;gap:10px;align-items:center}
+.color-row input[type=color]{height:42px;padding:4px}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="ava" id="ava"></div>
+    <div class="hinfo">
+      <div class="hname" id="hname"></div>
+      <div class="htag" id="htag"></div>
+      <div class="hstats" id="hstats"></div>
+    </div>
+    <button id="editModeBtn" type="button">Modifier ma boutique</button>
+    <button class="iconbtn" id="btnProfile" title="Profil">⚙</button>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+  <div id="view"></div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="lb" id="lb"><button class="close" id="lbClose">×</button><img id="lbImg" alt=""></div>
+<input type="file" id="picker" multiple hidden>
+
+<script>
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const KEY = 'shop.app.v1';
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kb = n => n > 1048576 ? (n/1048576).toFixed(1)+' Mo' : Math.max(1, Math.round(n/1024))+' Ko';
+const eur = n => n ? Number(n).toLocaleString('fr-FR', {style:'currency', currency:'EUR', maximumFractionDigits:0}) : '—';
+const STATUSES = ['Attente paiement','Payé','En préparation','Expédié','Livré'];
+
+function timeAgo(t){
+  const s = Math.floor((Date.now()-t)/1000);
+  if (s < 60) return "à l'instant";
+  if (s < 3600) return 'il y a ' + Math.floor(s/60) + ' min';
+  if (s < 86400) return 'il y a ' + Math.floor(s/3600) + ' h';
+  if (s < 2592000) return 'il y a ' + Math.floor(s/86400) + ' j';
+  return new Date(t).toLocaleDateString('fr-FR');
+}
+const initials = n => (n||'?').trim().replace(/^@/,'').slice(0,2).toUpperCase();
+const stars = r => '<span class="stars">' + '★'.repeat(r) + '<span class="off">' + '★'.repeat(5-r) + '</span></span>';
+
+/* ---------- state ---------- */
+let D = load();
+let isAdmin = false;
+document.body.classList.add('visitor-mode');
+function load(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY));
+    if (raw && raw.shop) { raw.ui = raw.ui || {tab:'vouch', q:''}; return raw; }
+  } catch(e){}
+  return seed();
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(D)); }
+  catch(e){ alert('Stockage local plein. Exporte tes données puis supprime des pièces jointes.'); }
+}
+function seed(){
+  const shot = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a3a"/><stop offset="1" stop-color="#0c1117"/></linearGradient></defs><rect width="640" height="420" fill="url(#g)"/><text x="40" y="200" fill="#c6f24e" font-family="monospace" font-size="34">PREUVE #A41</text><text x="40" y="252" fill="#8b97a8" font-family="monospace" font-size="20">commande scellee / 12.2026</text></svg>');
+  const now = Date.now();
+  return {
+    shop:{ name:'Shop', tag:'Sélection vérifiée · expédition 24h', bio:'', avatar:'' },
+    ui:{ tab:'vouch', q:'' },
+    vouch:[
+      { id:uid(), author:'@matt', rating:5, text:'Commande reçue en 2 jours, emballage nickel. Rien à redire, je repasse.', files:[{id:uid(), name:'preuve-a41.svg', type:'image/svg+xml', size:1200, data:shot}], createdAt: now-5400000 },
+      { id:uid(), author:'@lena', rating:5, text:'3e commande, toujours aussi propre. Le SAV répond en quelques minutes.', files:[], createdAt: now-172800000 },
+      { id:uid(), author:'@karim', rating:4, text:'Bon produit, un peu de retard sur la livraison mais tout est arrivé complet.', files:[], createdAt: now-604800000 }
+    ],
+    chat:[
+      { id:uid(), author:'@matt', text:'Salut, le modèle noir est dispo en taille L ?', files:[], createdAt: now-7200000 },
+      { id:uid(), author:'Shop', text:'Oui, en stock. Je te mets le lien tout de suite.', files:[], createdAt: now-7000000 }
+    ],
+    progress:[
+      { id:uid(), client:'@lena', title:'Lot 3 pièces — taille M', amount:145, status:'Expédié', text:'Suivi envoyé au client, livraison prévue demain.', files:[], createdAt: now-3600000 },
+      { id:uid(), client:'@karim', title:'Paire de sneakers 42', amount:210, status:'Payé', text:'Paiement validé, préparation en cours.', files:[], createdAt: now-86400000 }
+    ],
+    fails:[
+      { id:uid(), client:'@noah', title:'Adresse erronée', loss:0, text:'Colis retourné, client injoignable. Renvoi facturé.', files:[], createdAt: now-259200000 }
+    ],
+    contacts:[
+      { id:uid(), name:'Fournisseur Nord', platform:'Telegram', handle:'@nord_supply', note:'Réactif, remise dès 10 pièces.', rating:5, files:[], createdAt: now-1296000000 },
+      { id:uid(), name:'Transitaire Express', platform:'WhatsApp', handle:'+33 6 12 34 56 78', note:'Livraison 24h France.', rating:4, files:[], createdAt: now-1728000000 }
+    ]
+  };
+}
+
+/* ---------- header ---------- */
+function paintHeader(){
+  const s = D.shop;
+  $('#ava').innerHTML = s.avatar ? `<img src="${s.avatar}" alt="">` : esc(initials(s.name));
+  $('#hname').innerHTML = esc(s.name || 'Shop') + '<span class="verif">VÉRIFIÉ</span>';
+  $('#htag').textContent = s.tag || '—';
+  const delivered = D.progress.filter(p => p.status === 'Livré').length;
+  const total = delivered + D.fails.length;
+  const rate = total ? Math.round(delivered/total*100) : 100;
+  const avg = D.vouch.length ? (D.vouch.reduce((a,v)=>a+(v.rating||0),0)/D.vouch.length).toFixed(1) : '—';
+  $('#hstats').innerHTML =
+    `<div class="hstat">Vouch<b>${D.vouch.length}</b></div>
+     <div class="hstat">Note<b>${avg}</b></div>
+     <div class="hstat good">Réussite<b>${rate}%</b></div>
+     <div class="hstat bad">Fails<b>${D.fails.length}</b></div>`;
+}
+
+/* ---------- tabs ---------- */
+const TABS = [
+  ['vouch','✓ Vouch'],['chat','💬 Chat'],['progress','⏳ En cours'],
+  ['fails','✕ Fails'],['contacts','★ Best contact']
+];
+function paintTabs(){
+  $('#tabs').innerHTML = TABS.map(([k,l]) => {
+    const n = (k === 'chat' ? D.chat.length : D[k].length);
+    return `<button class="tab ${D.ui.tab===k?'on':''}" data-tab="${k}">${l}<span class="cnt">${n}</span></button>`;
+  }).join('');
+  $('#tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { D.ui.tab = b.dataset.tab; D.ui.q=''; save(); render(); });
+}
+
+/* ---------- files ---------- */
+function compressImage(file, max = 1280, q = 0.72){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, max/Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    img.src = url;
+  });
+}
+async function readFiles(list, target){
+  for (const f of list){
+    if (f.type.startsWith('image/')){
+      try {
+        const data = await compressImage(f);
+        target.push({ id:uid(), name:f.name, type:'image/jpeg', size:Math.round(data.length*0.75), data });
+      } catch(e){}
+    } else {
+      if (f.size > 2621440){ alert('« ' + f.name + ' » dépasse 2,5 Mo.'); continue; }
+      const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+      target.push({ id:uid(), name:f.name, type:f.type || 'application/octet-stream', size:f.size, data });
+    }
+  }
+}
+function filesHtml(files){
+  if (!files || !files.length) return '';
+  return '<div class="files">' + files.map(f =>
+    f.type.startsWith('image/')
+      ? `<button class="thumb" data-img="${f.id}"><img src="${f.data}" alt="${esc(f.name)}" loading="lazy"></button>`
+      : `<a class="doc" href="${f.data}" download="${esc(f.name)}"><span class="di">▤</span><span class="dn">${esc(f.name)}</span><span class="ds">${kb(f.size)}</span></a>`
+  ).join('') + '</div>';
+}
+function allFiles(){
+  return [...D.vouch, ...D.chat, ...D.progress, ...D.fails, ...D.contacts].flatMap(i => i.files || []);
+}
+function bindThumbs(scope){
+  scope.querySelectorAll('[data-img]').forEach(b => b.onclick = () => {
+    const f = allFiles().find(x => x.id === b.dataset.img);
+    if (f){ $('#lbImg').src = f.data; $('#lb').classList.add('on'); }
+  });
+}
+
+/* ---------- render ---------- */
+function render(){
+  paintHeader(); paintTabs();
+  const kind = D.ui.tab;
+  const q = (D.ui.q || '').toLowerCase();
+  const view = $('#view');
+
+  if (kind === 'chat'){
+    view.innerHTML = chatHtml(q);
+    bindThumbs(view);
+    view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => del('chat', b.dataset.del));
+    paintComposer();
+    return;
+  }
+
+  const labels = { vouch:'+ Vouch', progress:'+ Commande', fails:'+ Fail', contacts:'+ Contact' };
+  view.innerHTML = `
+    <div class="toolbar">
+      <input class="search" id="search" placeholder="Rechercher…" value="${esc(D.ui.q)}">
+      <button class="add" id="addBtn">${labels[kind]}</button>
+    </div>
+    <div class="list" id="list"></div>`;
+  $('#search').oninput = e => { D.ui.q = e.target.value; paintList(kind, e.target.value.toLowerCase()); };
+  $('#addBtn').onclick = () => openForm(kind);
+  paintList(kind, q);
+  paintComposer(false);
+}
+function paintList(kind, q){
+  const list = $('#list');
+  let items = D[kind].slice().sort((a,b) => b.createdAt - a.createdAt);
+  if (q) items = items.filter(i => JSON.stringify(i).toLowerCase().includes(q));
+  list.innerHTML = items.length ? items.map(i => cardHtml(kind, i)).join('') : emptyHtml(kind);
+  bindThumbs(list);
+  list.querySelectorAll('[data-del]').forEach(b => b.onclick = () => del(kind, b.dataset.del));
+  list.querySelectorAll('[data-status]').forEach(sel => sel.onchange = () => {
+    const it = D.progress.find(p => p.id === sel.dataset.status);
+    if (it){ it.status = sel.value; save(); render(); }
+  });
+  list.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copié ✓'; setTimeout(() => b.textContent = 'Copier', 1400); } catch(e){}
+  });
+}
+function emptyHtml(kind){
+  const m = {
+    vouch:['✓','Aucun vouch pour le moment','Les retours clients apparaîtront ici.'],
+    progress:['⏳','Aucune commande en cours','Ajoute une commande pour suivre son avancement.'],
+    fails:['✕','Aucun fail','Les incidents et litiges se notent ici.'],
+    contacts:['★','Aucun contact','Garde tes meilleurs fournisseurs et intermédiaires ici.']
+  }[kind];
+  return `<div class="empty"><span class="big">${m[0]}</span><b>${m[1]}</b><br>${m[2]}</div>`;
+}
+function cardHtml(kind, i){
+  if (kind === 'vouch') return `
+    <article class="card">
+      <div class="chead">
+        <div class="mini">${esc(initials(i.author))}</div>
+        <div class="who">
+          <div class="wname">${esc(i.author)} ${stars(i.rating||0)}</div>
+          <div class="when">${timeAgo(i.createdAt)}</div>
+        </div>
+        <button class="del" data-del="${i.id}" title="Supprimer">✕</button>
+      </div>
+      <div class="ctext">${esc(i.text)}</div>
+      ${filesHtml(i.files)}
+    </article>`;
+
+  if (kind === 'progress'){
+    const idx = Math.max(0, STATUSES.indexOf(i.status));
+    const pct = Math.round((idx+1)/STATUSES.length*100);
+    const cls = i.status === 'Livré' ? 's-livr' : i.status === 'Expédié' ? 's-exp' : i.status === 'Payé' ? 's-pay' : 's-att';
+    return `
+    <article class="card p">
+      <div class="chead">
+        <div class="mini">${esc(initials(i.client))}</div>
+        <div class="who">
+          <div class="wname">${esc(i.title||'Commande')}</div>
+          <div class="when">${esc(i.client)} · ${timeAgo(i.createdAt)}</div>
+        </div>
+        <button class="del" data-del="${i.id}" title="Supprimer">✕</button>
+      </div>
+      <div class="meta">
+        <span class="amt">${eur(i.amount)}</span>
+        <span class="pill ${cls}">${esc(i.status)}</span>
+        <select data-status="${i.id}" style="width:auto;padding:4px 8px;font-size:11.5px">
+          ${STATUSES.map(s => `<option ${s===i.status?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      ${i.text ? `<div class="ctext">${esc(i.text)}</div>` : ''}
+      ${filesHtml(i.files)}
+    </article>`;
+  }
+
+  if (kind === 'fails') return `
+    <article class="card f">
+      <div class="chead">
+        <div class="mini">${esc(initials(i.client))}</div>
+        <div class="who">
+          <div class="wname">${esc(i.title||'Incident')}</div>
+          <div class="when">${esc(i.client)} · ${timeAgo(i.createdAt)}</div>
+        </div>
+        <button class="del" data-del="${i.id}" title="Supprimer">✕</button>
+      </div>
+      ${i.loss ? `<div class="meta"><span class="amt" style="color:var(--bad)">- ${eur(i.loss)}</span></div>` : ''}
+      <div class="ctext">${esc(i.text)}</div>
+      ${filesHtml(i.files)}
+    </article>`;
+
+  return `
+    <article class="card c">
+      <div class="chead">
+        <div class="mini">${esc(initials(i.name))}</div>
+        <div class="who">
+          <div class="wname">${esc(i.name)} ${i.rating ? stars(i.rating) : ''}</div>
+          <div class="when">${esc(i.platform||'')} · ${timeAgo(i.createdAt)}</div>
+        </div>
+        <button class="del" data-del="${i.id}" title="Supprimer">✕</button>
+      </div>
+      <div class="meta">
+        <code style="font-size:12.5px;color:var(--acc2)">${esc(i.handle)}</code>
+        <button class="copy" data-copy="${esc(i.handle)}">Copier</button>
+      </div>
+      ${i.note ? `<div class="ctext">${esc(i.note)}</div>` : ''}
+      ${filesHtml(i.files)}
+    </article>`;
+}
+
+/* ---------- chat ---------- */
+function chatHtml(q){
+  let msgs = D.chat.slice().sort((a,b) => a.createdAt - b.createdAt);
+  if (q) msgs = msgs.filter(m => (m.text||'').toLowerCase().includes(q) || (m.author||'').toLowerCase().includes(q));
+  if (!msgs.length) return `<div class="toolbar"><input class="search" id="search" placeholder="Rechercher dans le chat…" value="${esc(D.ui.q)}"></div><div class="empty"><span class="big">💬</span><b>Aucun message</b><br>Écris en bas pour démarrer la discussion.</div>`;
+  return `<div class="toolbar"><input class="search" id="search" placeholder="Rechercher dans le chat…" value="${esc(D.ui.q)}"></div>
+    <div class="chatwrap">${msgs.map(m => `
+      <div class="msg ${m.author === D.shop.name ? 'me' : ''}">
+        <div class="mini">${esc(initials(m.author))}</div>
+        <div class="bub">
+          <div class="au">${esc(m.author)}</div>
+          <div class="tx">${esc(m.text)}</div>
+          ${filesHtml(m.files)}
+          <div class="when">${timeAgo(m.createdAt)} <button class="del" style="display:inline-grid;vertical-align:middle" data-del="${m.id}">✕</button></div>
+        </div>
+      </div>`).join('')}</div>`;
+}
+let cFiles = [];
+function paintComposer(){
+  if (D.ui.tab !== 'chat'){ $('#composer')?.remove(); return; }
+  let el = $('#composer');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'composer'; el.className = 'composer';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `
+    <div class="cinner">
+      <input class="au" id="cAuthor" value="${esc(D.shop.name)}" placeholder="Pseudo">
+      <div style="flex:1">
+        ${cFiles.length ? `<div class="att">${cFiles.map((f,k) => f.type.startsWith('image/') ? `<div class="a"><img src="${f.data}" alt=""><button class="x" data-rm="${k}">×</button></div>` : `<div class="a"><a class="doc" href="${f.data}" download="${esc(f.name)}"><span class="di">▤</span><span class="dn">${esc(f.name)}</span></a><button class="x" data-rm="${k}">×</button></div>`).join('')}</div>` : ''}
+        <input id="cText" placeholder="Écrire un message…">
+      </div>
+      <button class="iconbtn" id="cAttach" title="Joindre">📎</button>
+      <button class="send" id="cSend" title="Envoyer">➤</button>
+    </div>`;
+  const txt = $('#cText');
+  const searchEl = $('#search');
+  if (searchEl) searchEl.oninput = e => { D.ui.q = e.target.value; render(); $('#search').focus(); };
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { cFiles.splice(+b.dataset.rm, 1); paintComposer(); });
+  $('#cAttach').onclick = () => { pickerTarget = cFiles; pickerCb = paintComposer; $('#picker').click(); };
+  const send = () => {
+    const t = txt.value.trim();
+    if (!t && !cFiles.length) return;
+    D.chat.push({ id:uid(), author:($('#cAuthor').value.trim() || 'Anonyme'), text:t, files:cFiles, createdAt:Date.now() });
+    cFiles = []; save(); render();
+    setTimeout(() => { const n = $('#cText'); if (n) n.focus(); }, 30);
+  };
+  $('#cSend').onclick = send;
+  txt.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); send(); } };
+}
+
+/* ---------- picker ---------- */
+let pickerTarget = null, pickerCb = null;
+$('#picker').onchange = async e => {
+  if (!pickerTarget) return;
+  await readFiles(e.target.files, pickerTarget);
+  e.target.value = '';
+  if (pickerCb) pickerCb();
+};
+
+/* ---------- form modal ---------- */
+let formFiles = [], formRating = 5;
+function openForm(kind){
+  formFiles = []; formRating = 5;
+  const titles = { vouch:'Nouveau vouch', progress:'Nouvelle commande', fails:'Nouvel incident', contacts:'Nouveau contact' };
+  let body = '';
+
+  if (kind === 'vouch') body = `
+    <div class="fld"><label>Pseudo du client</label><input id="f1" placeholder="@client"></div>
+    <div class="fld"><label>Note</label><div class="starpick" id="stars">${[1,2,3,4,5].map(n => `<button data-v="${n}" class="on">★</button>`).join('')}</div></div>
+    <div class="fld"><label>Avis</label><textarea id="f2" placeholder="Ce que le client a dit…"></textarea></div>`;
+
+  if (kind === 'progress') body = `
+    <div class="fld"><label>Client</label><input id="f1" placeholder="@client"></div>
+    <div class="fld"><label>Article / lot</label><input id="f2" placeholder="Ex : lot 3 pièces — taille M"></div>
+    <div class="row">
+      <div class="fld"><label>Montant (€)</label><input id="f3" type="number" min="0" placeholder="0"></div>
+      <div class="fld"><label>Statut</label><select id="f4">${STATUSES.map(s => `<option>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="fld"><label>Notes</label><textarea id="f5" placeholder="Suivi, précisions…"></textarea></div>`;
+
+  if (kind === 'fails') body = `
+    <div class="fld"><label>Client</label><input id="f1" placeholder="@client"></div>
+    <div class="fld"><label>Motif</label><input id="f2" placeholder="Ex : adresse erronée"></div>
+    <div class="fld"><label>Perte (€)</label><input id="f3" type="number" min="0" placeholder="0"></div>
+    <div class="fld"><label>Détails</label><textarea id="f5" placeholder="Ce qui s'est passé…"></textarea></div>`;
+
+  if (kind === 'contacts') body = `
+    <div class="fld"><label>Nom</label><input id="f1" placeholder="Fournisseur, transitaire…"></div>
+    <div class="row">
+      <div class="fld"><label>Plateforme</label><input id="f2" placeholder="Telegram, WhatsApp…"></div>
+      <div class="fld"><label>Pseudo / numéro</label><input id="f3" placeholder="@handle"></div>
+    </div>
+    <div class="fld"><label>Fiabilité</label><div class="starpick" id="stars">${[1,2,3,4,5].map(n => `<button data-v="${n}" class="on">★</button>`).join('')}</div></div>
+    <div class="fld"><label>Note</label><textarea id="f5" placeholder="Délais, remises, sérieux…"></textarea></div>`;
+
+  $('#sheet').innerHTML = `
+    <h2>${titles[kind]}</h2>
+    ${body}
+    <div class="fld">
+      <label>Images & documents</label>
+      <div class="pick"><button class="pickbtn" id="fAdd">＋ Ajouter un fichier</button></div>
+      <div class="files" id="fPrev"></div>
+      <div class="hint">Images compressées automatiquement · docs jusqu'à 2,5 Mo</div>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" id="fCancel">Annuler</button>
+      <button class="btn primary" id="fSave">Enregistrer</button>
+    </div>`;
+  $('#modal').classList.add('on');
+
+  $('#stars')?.querySelectorAll('button').forEach(b => b.onclick = () => {
+    formRating = +b.dataset.v;
+    $('#stars').querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.v <= formRating));
+  });
+  const paintPrev = () => {
+    $('#fPrev').innerHTML = formFiles.map((f,k) =>
+      f.type.startsWith('image/')
+        ? `<div class="a" style="position:relative"><img src="${f.data}" style="width:60px;height:60px;object-fit:cover;border-radius:9px;border:1px solid var(--line)"><button class="x" data-rm="${k}" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px">×</button></div>`
+        : `<a class="doc" href="${f.data}" download="${esc(f.name)}">▤ ${esc(f.name)}</a>`
+    ).join('');
+    $('#fPrev').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { formFiles.splice(+b.dataset.rm, 1); paintPrev(); });
+  };
+  $('#fAdd').onclick = () => { pickerTarget = formFiles; pickerCb = paintPrev; $('#picker').click(); };
+  $('#fCancel').onclick = closeModal;
+  $('#fSave').onclick = () => submitForm(kind);
+  $('#f1')?.focus();
+}
+function closeModal(){ $('#modal').classList.remove('on'); formFiles = []; }
+
+function submitForm(kind){
+  const v = id => ($('#'+id)?.value || '').trim();
+  const base = { id:uid(), files:formFiles.slice(), createdAt:Date.now() };
+
+  if (kind === 'vouch'){
+    if (!v('f1') || !v('f2')) return alert('Pseudo et avis requis.');
+    D.vouch.push({ ...base, author:v('f1'), rating:formRating, text:v('f2') });
+  }
+  if (kind === 'progress'){
+    if (!v('f1') || !v('f2')) return alert('Client et article requis.');
+    D.progress.push({ ...base, client:v('f1'), title:v('f2'), amount:+v('f3')||0, status:v('f4') || STATUSES[0], text:v('f5') });
+  }
+  if (kind === 'fails'){
+    if (!v('f1') || !v('f2')) return alert('Client et motif requis.');
+    D.fails.push({ ...base, client:v('f1'), title:v('f2'), loss:+v('f3')||0, text:v('f5') });
+  }
+  if (kind === 'contacts'){
+    if (!v('f1') || !v('f3')) return alert('Nom et pseudo requis.');
+    D.contacts.push({ ...base, name:v('f1'), platform:v('f2'), handle:v('f3'), rating:formRating, note:v('f5') });
+  }
+  save(); closeModal(); render();
+}
+
+/* ---------- delete ---------- */
+function del(kind, id){
+  const it = D[kind].find(x => x.id === id);
+  if (!it) return;
+  if (!confirm('Supprimer définitivement ?')) return;
+  D[kind] = D[kind].filter(x => x.id !== id);
+  save(); render();
+}
+
+/* ---------- profile ---------- */
+function openProfile(){
+  if (!isAdmin) return;
+  $('#sheet').innerHTML = `
+    <h2>Profil du shop</h2>
+    <div class="fld"><label>Avatar</label><div class="pick">
+      <button class="pickbtn" id="pAva">＋ Choisir une image</button>
+      ${D.shop.avatar ? '<button class="pickbtn" id="pAvaDel">Retirer</button>' : ''}
+    </div></div>
+    <div class="fld"><label>Nom</label><input id="p1" value="${esc(D.shop.name)}"></div>
+    <div class="fld"><label>Accroche</label><input id="p2" value="${esc(D.shop.tag)}"></div>
+    <div class="fld"><label>Bio</label><textarea id="p3">${esc(D.shop.bio)}</textarea></div>
+    <div class="foot">
+      <button class="btn ghost" id="pExport">Export</button>
+      <button class="btn ghost" id="pImport">Import</button>
+      <button class="btn ghost" id="pReset">Reset</button>
+      <button class="btn primary" id="pSave">Enregistrer</button>
+    </div>`;
+  $('#modal').classList.add('on');
+  let tmp = [];
+  $('#pAva').onclick = () => { pickerTarget = tmp; pickerCb = null; $('#picker').click(); };
+  $('#picker').onchange = async e => {
+    await readFiles(e.target.files, tmp); e.target.value = '';
+    if (tmp[0]) { D.shop.avatar = tmp[0].data; save(); paintHeader(); tmp = []; }
+  };
+  $('#pAvaDel') && ($('#pAvaDel').onclick = () => { D.shop.avatar = ''; save(); paintHeader(); openProfile(); });
+  $('#pSave').onclick = () => {
+    D.shop.name = ($('#p1').value || 'Shop').trim();
+    D.shop.tag = $('#p2').value.trim();
+    D.shop.bio = $('#p3').value.trim();
+    save(); closeModal(); render();
+  };
+  $('#pExport').onclick = () => {
+    const blob = new Blob([JSON.stringify(D, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'shop-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+  };
+  $('#pImport').onclick = () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'application/json';
+    inp.onchange = () => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        try {
+          const d = JSON.parse(fr.result);
+          if (!d.shop) throw 0;
+          D = d; D.ui = D.ui || {tab:'vouch', q:''};
+          save(); closeModal(); render();
+        } catch(e){ alert('Fichier invalide.'); }
+      };
+      fr.readAsText(inp.files[0]);
+    };
+    inp.click();
+  };
+  $('#pReset').onclick = () => {
+    if (!confirm('Tout effacer et repartir des données de démo ?')) return;
+    localStorage.removeItem(KEY); D = seed(); save(); closeModal(); render();
+  };
+}
+
+/* ---------- boot ---------- */
+$('#btnProfile').onclick = openProfile;
+$('#hname').onclick = openProfile;
+$('#editModeBtn').onclick = () => {
+  isAdmin = !isAdmin;
+  document.body.classList.toggle('visitor-mode', !isAdmin);
+  $('#editModeBtn').textContent = isAdmin ? 'Quitter l’édition' : 'Modifier ma boutique';
+  if (isAdmin) openDesignEditor(); else { closeModal(); render(); }
+};
+function applyDesign(){
+  const d = D.shop.design || {};
+  const root = document.documentElement;
+  if (d.accent) root.style.setProperty('--acc', d.accent);
+  if (d.accent2) root.style.setProperty('--acc2', d.accent2);
+  if (d.bg) root.style.setProperty('--bg', d.bg);
+  if (d.panel) root.style.setProperty('--panel', d.panel);
+  if (d.radius) root.style.setProperty('--r', d.radius + 'px');
+  if (d.font) document.body.style.fontFamily = d.font;
+}
+function openDesignEditor(){
+  const d = D.shop.design || {};
+  $('#sheet').innerHTML = `
+    <h2>Personnaliser ma boutique</h2>
+    <div class="editor-note">Mode édition activé. Modifie l’apparence puis enregistre. Les cinq onglets d’origine sont conservés.</div>
+    <div class="fld"><label>Couleur principale</label><div class="color-row"><span class="hint">Boutons et éléments actifs</span><input id="dAccent" type="color" value="${d.accent || '#c6f24e'}"></div></div>
+    <div class="fld"><label>Couleur secondaire</label><div class="color-row"><span class="hint">Liens et accents</span><input id="dAccent2" type="color" value="${d.accent2 || '#4ee0f2'}"></div></div>
+    <div class="fld"><label>Fond</label><div class="color-row"><span class="hint">Arrière-plan général</span><input id="dBg" type="color" value="${d.bg || '#0a0c10'}"></div></div>
+    <div class="fld"><label>Cartes et panneaux</label><div class="color-row"><span class="hint">Fond des blocs</span><input id="dPanel" type="color" value="${d.panel || '#12161c'}"></div></div>
+    <div class="fld"><label>Police</label><select id="dFont"><option value="system-ui">Moderne</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option></select></div>
+    <div class="fld"><label>Arrondi des blocs</label><input id="dRadius" type="range" min="6" max="28" value="${parseInt(d.radius || 16)}"></div>
+    <div class="foot"><button class="btn ghost" id="dCancel">Fermer</button><button class="btn primary" id="dSave">Enregistrer le style</button></div>`;
+  $('#modal').classList.add('on');
+  $('#dFont').value = d.font || 'system-ui';
+  $('#dCancel').onclick = closeModal;
+  $('#dSave').onclick = () => {
+    D.shop.design = {accent:$('#dAccent').value,accent2:$('#dAccent2').value,bg:$('#dBg').value,panel:$('#dPanel').value,font:$('#dFont').value,radius:$('#dRadius').value};
+    save(); applyDesign(); closeModal(); render();
+  };
+}
+applyDesign();
+$('#lbClose').onclick = () => $('#lb').classList.remove('on');
+$('#lb').onclick = e => { if (e.target.id === 'lb') $('#lb').classList.remove('on'); };
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ closeModal(); $('#lb').classList.remove('on'); }
+});
+render();
+</script>
+</body>
+</html>
